@@ -1,0 +1,11 @@
+{
+  "product": "LE Action Gun Website",
+  "code_version": "ledevelopment-webver-1.0",
+  "version": "1.0.0",
+  "host": "vercel",
+  "auth": {
+    "name": "LEID",
+    "webauth": true,
+    "types": ["register", "login", "F2A", "recovery"]
+  }
+}
