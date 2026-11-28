@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — LE Action Gun</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">LE ACTION GUN</div>
+    <div class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="register.html">Create Account</a>
+    </div>
+  </nav>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h2>Login</h2>
+      <p class="subtitle">LEID + Password (same as in-game)</p>
+      <div class="form-group">
+        <label>LEID</label>
+        <input type="text" id="leid" placeholder="LE-000000" style="text-transform:uppercase"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Your password"/>
+      </div>
+      <div class="status" id="status"></div>
+      <button class="btn-full" id="loginBtn">Login</button>
+      <div class="auth-links">
+        <a href="recovery.html?type=password">Forgot Password?</a> ·
+        <a href="recovery.html?type=leid">Forgot LEID?</a>
+      </div>
+      <div class="auth-links">No account? <a href="register.html">Create one</a></div>
+    </div>
+  </div>
+  <script src="../js/api.js"></script>
+  <script>
+    document.getElementById('loginBtn').onclick = async () => {
+      const leid = document.getElementById('leid').value.trim();
+      const pass = document.getElementById('password').value;
+      const status = document.getElementById('status');
+      if (!leid || !pass) {
+        status.textContent = 'LEID and password required';
+        status.className = 'status error';
+        return;
+      }
+      status.textContent = 'Logging in...';
+      status.className = 'status';
+      try {
+        const res = await LE_API.login(leid, pass);
+        if (res.requires_2fa) {
+          status.textContent = '2FA required';
+          status.className = 'status error';
+          return;
+        }
+        LE_API.setSession(res.token, res.account);
+        if (res.refresh_token) localStorage.setItem('le_refresh', res.refresh_token);
+        status.textContent = 'Success!';
+        status.className = 'status success';
+        setTimeout(() => location.href = 'dashboard.html', 600);
+      } catch (e) {
+        status.textContent = e.message || 'Login failed';
+        status.className = 'status error';
+      }
+    };
+  </script>
+</body>
+</html>

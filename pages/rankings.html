@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Server Rankings — LE Action Gun</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">LE ACTION GUN</div>
+    <div class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="login.html">Login</a>
+    </div>
+  </nav>
+  <div class="dashboard">
+    <h1>Server Rankings</h1>
+    <p style="color:#888; margin-bottom:0.5rem">Best Kills — Global Leaderboard</p>
+    <table class="rankings-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Player</th>
+          <th>LEID</th>
+          <th>Best Kills</th>
+          <th>Total Kills</th>
+          <th>Matches</th>
+        </tr>
+      </thead>
+      <tbody id="rankingBody"></tbody>
+    </table>
+  </div>
+  <script src="../js/api.js"></script>
+  <script>
+    async function load() {
+      try {
+        const data = await LE_API.topRankings(50);
+        const tbody = document.getElementById('rankingBody');
+        (data.rankings || []).forEach(r => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td class="rank-num">${r.rank}</td><td>${r.display_name}</td><td style="color:#888">${r.leid}</td><td><strong>${r.best_kills}</strong></td><td>${r.total_kills}</td><td>${r.matches}</td>`;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        document.getElementById('rankingBody').innerHTML = '<tr><td colspan="6">Could not load rankings (start backend API)</td></tr>';
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
