@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — LE Action Gun</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">LE ACTION GUN</div>
+    <div class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="rankings.html">Rankings</a>
+      <a href="#" id="logoutLink">Logout</a>
+    </div>
+  </nav>
+  <div class="dashboard">
+    <h1>Dashboard</h1>
+    <p id="welcome" style="color:#888">Loading...</p>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="value" id="leidDisplay">—</div><div class="label">LEID</div></div>
+      <div class="stat-card"><div class="value" id="bestKills">0</div><div class="label">Best Kills</div></div>
+      <div class="stat-card"><div class="value" id="totalKills">0</div><div class="label">Total Kills</div></div>
+      <div class="stat-card"><div class="value" id="matches">0</div><div class="label">Matches</div></div>
+      <div class="stat-card"><div class="value" id="wins">0</div><div class="label">Wins</div></div>
+      <div class="stat-card"><div class="value" id="statusOnline">Offline</div><div class="label">Connected Status</div></div>
+    </div>
+    <p style="color:#666; font-size:0.9rem; margin-top:1.5rem">
+      ledevelopment-webver-1.0 · v1.0.0 · Same LEID as in-game Online Multiplayer
+    </p>
+  </div>
+  <script src="../js/api.js"></script>
+  <script>
+    const acc = LE_API.getAccount();
+    if (!acc) {
+      location.href = 'login.html';
+    } else {
+      document.getElementById('welcome').textContent =
+        'Welcome, ' + (acc.display_name || 'Player') + ' (' + acc.leid + ')';
+      document.getElementById('leidDisplay').textContent = acc.leid || '—';
+      const s = acc.stats || {};
+      document.getElementById('bestKills').textContent = s.best_kills || 0;
+      document.getElementById('totalKills').textContent = s.total_kills || 0;
+      document.getElementById('matches').textContent = s.matches || 0;
+      document.getElementById('wins').textContent = s.wins || 0;
+      document.getElementById('statusOnline').textContent = 'Web Session';
+    }
+    document.getElementById('logoutLink').onclick = async (e) => {
+      e.preventDefault();
+      await LE_API.logout();
+      location.href = 'login.html';
+    };
+  </script>
+</body>
+</html>
