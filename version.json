@@ -3,6 +3,7 @@
   "code_version": "ledevelopment-webver-1.0",
   "version": "1.0.0",
   "host": "vercel",
+  "production_url": "https://le-action-gun-website.vercel.app",
   "auth": {
     "name": "LEID",
     "webauth": true,
