@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account — LE Action Gun</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">LE ACTION GUN</div>
+    <div class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="login.html">Login</a>
+    </div>
+  </nav>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h2>Create Account</h2>
+      <p class="subtitle">Website only. You will receive a unique LEID after email verification.</p>
+      <div id="stepForm">
+        <div class="form-group">
+          <label>Display Name</label>
+          <input type="text" id="name" placeholder="Your name" minlength="3" required/>
+        </div>
+        <div class="form-group">
+          <label>Google Email</label>
+          <input type="email" id="email" placeholder="you@gmail.com" required/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" placeholder="Min 6 characters" minlength="6" required/>
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="password2" placeholder="Repeat password" required/>
+        </div>
+        <div class="form-group">
+          <label><input type="checkbox" id="terms"/> I accept the Terms and Privacy Policy</label>
+        </div>
+        <div class="status" id="status"></div>
+        <button class="btn-full" id="sendCodeBtn">Send Verification Code</button>
+      </div>
+      <div id="stepCode" style="display:none">
+        <p class="subtitle">Enter the 6-digit code sent to your email</p>
+        <div class="form-group">
+          <label>Verification Code</label>
+          <input type="text" id="code" placeholder="123456" maxlength="6"/>
+        </div>
+        <div class="status" id="status2"></div>
+        <button class="btn-full" id="confirmBtn">Create Account & Get LEID</button>
+      </div>
+      <div id="stepDone" style="display:none">
+        <p style="text-align:center">Your LEID is:</p>
+        <h2 style="text-align:center; letter-spacing:2px" id="newLeid">LE-000000</h2>
+        <p style="text-align:center; color:#888; font-size:0.9rem; margin:1rem 0">Save this LEID. Use it with your password to login in-game and on the website.</p>
+        <a href="login.html" class="btn-full" style="display:block; text-align:center; text-decoration:none">Go to Login</a>
+      </div>
+      <div class="auth-links">Already have an account? <a href="login.html">Login</a></div>
+    </div>
+  </div>
+  <script src="../js/api.js"></script>
+  <script>
+    let pending = {};
+    function show(id, msg, err) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = 'status ' + (err ? 'error' : 'success');
+    }
+    document.getElementById('sendCodeBtn').onclick = async () => {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const pass = document.getElementById('password').value;
+      const pass2 = document.getElementById('password2').value;
+      if (name.length < 3) return show('status', 'Name must be at least 3 characters', true);
+      if (!email.includes('@')) return show('status', 'Valid email required', true);
+      if (pass.length < 6) return show('status', 'Password min 6 characters', true);
+      if (pass !== pass2) return show('status', 'Passwords do not match', true);
+      if (!document.getElementById('terms').checked) return show('status', 'Accept Terms to continue', true);
+      show('status', 'Sending code...', false);
+      try {
+        const res = await LE_API.registerRequest(name, email, pass);
+        pending = { name, email, pass };
+        document.getElementById('stepForm').style.display = 'none';
+        document.getElementById('stepCode').style.display = 'block';
+        let msg = 'Code sent to your email.';
+        if (res.dev_code) msg += ' DEV code: ' + res.dev_code;
+        show('status2', msg, false);
+      } catch (e) {
+        show('status', e.message || 'Failed to send code', true);
+      }
+    };
+    document.getElementById('confirmBtn').onclick = async () => {
+      const code = document.getElementById('code').value.trim();
+      if (code.length !== 6) return show('status2', 'Enter 6-digit code', true);
+      show('status2', 'Creating account...', false);
+      try {
+        const res = await LE_API.registerConfirm(pending.name, pending.email, pending.pass, code);
+        document.getElementById('stepCode').style.display = 'none';
+        document.getElementById('stepDone').style.display = 'block';
+        document.getElementById('newLeid').textContent = res.leid;
+      } catch (e) {
+        show('status2', e.message || 'Registration failed', true);
+      }
+    };
+  </script>
+</body>
+</html>
