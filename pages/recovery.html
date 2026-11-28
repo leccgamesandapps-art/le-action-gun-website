@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Account Recovery — LE Action Gun</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">LE ACTION GUN</div>
+    <div class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="login.html">Login</a>
+    </div>
+  </nav>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h2 id="title">Account Recovery</h2>
+      <p class="subtitle" id="subtitle">Recover with email verification</p>
+      <div id="step1">
+        <div class="form-group">
+          <label>Email used for registration</label>
+          <input type="email" id="email" placeholder="you@gmail.com"/>
+        </div>
+        <div class="status" id="status1"></div>
+        <button class="btn-full" id="sendCodeBtn">Send Verification Code</button>
+      </div>
+      <div id="step2" style="display:none">
+        <div class="form-group">
+          <label>6-digit code</label>
+          <input type="text" id="code" placeholder="123456" maxlength="6"/>
+        </div>
+        <div class="status" id="status2"></div>
+        <button class="btn-full" id="verifyBtn">Verify Code</button>
+      </div>
+      <div id="stepLEID" style="display:none">
+        <p style="text-align:center; margin-bottom:1rem">Your LEID is:</p>
+        <h2 style="text-align:center; letter-spacing:3px" id="recoveredLEID">LE-000000</h2>
+        <a href="login.html" class="btn-full" style="display:block; text-align:center; text-decoration:none; margin-top:1rem">Go to Login</a>
+      </div>
+      <div id="stepPass" style="display:none">
+        <div class="form-group">
+          <label>New Password</label>
+          <input type="password" id="newPass" placeholder="Min 6 characters"/>
+        </div>
+        <div class="form-group">
+          <label>Confirm New Password</label>
+          <input type="password" id="newPass2" placeholder="Repeat password"/>
+        </div>
+        <div class="status" id="status3"></div>
+        <button class="btn-full" id="resetBtn">Reset Password</button>
+      </div>
+      <div class="auth-links"><a href="login.html">Back to Login</a></div>
+    </div>
+  </div>
+  <script src="../js/api.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const type = params.get('type') || 'password';
+    document.getElementById('title').textContent = type === 'leid' ? 'Forgot LEID' : 'Forgot Password';
+    document.getElementById('subtitle').textContent = type === 'leid'
+      ? 'We will show your LEID after email verification'
+      : 'Reset your password after email verification';
+    function show(id, msg, err) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = 'status ' + (err ? 'error' : 'success');
+    }
+    document.getElementById('sendCodeBtn').onclick = async () => {
+      const email = document.getElementById('email').value.trim();
+      if (!email.includes('@')) return show('status1', 'Enter a valid email', true);
+      try {
+        const res = type === 'leid'
+          ? await LE_API.forgotLeidRequest(email)
+          : await LE_API.forgotPasswordRequest(email);
+        document.getElementById('step1').style.display = 'none';
+        document.getElementById('step2').style.display = 'block';
+        let msg = res.message || 'Code sent';
+        if (res.dev_code) msg += ' — Code: ' + res.dev_code;
+        show('status2', msg, false);
+      } catch (e) {
+        show('status1', e.message || 'Failed', true);
+      }
+    };
+    document.getElementById('verifyBtn').onclick = async () => {
+      const email = document.getElementById('email').value.trim();
+      const code = document.getElementById('code').value.trim();
+      try {
+        if (type === 'leid') {
+          const res = await LE_API.forgotLeidConfirm(email, code);
+          document.getElementById('step2').style.display = 'none';
+          document.getElementById('stepLEID').style.display = 'block';
+          document.getElementById('recoveredLEID').textContent = res.leid;
+        } else {
+          window.__recovery = { email, code };
+          document.getElementById('step2').style.display = 'none';
+          document.getElementById('stepPass').style.display = 'block';
+        }
+      } catch (e) {
+        show('status2', e.message || 'Invalid code', true);
+      }
+    };
+    document.getElementById('resetBtn').onclick = async () => {
+      const p1 = document.getElementById('newPass').value;
+      const p2 = document.getElementById('newPass2').value;
+      if (p1.length < 6) return show('status3', 'Password too short', true);
+      if (p1 !== p2) return show('status3', 'Passwords do not match', true);
+      try {
+        const { email, code } = window.__recovery || {};
+        await LE_API.forgotPasswordReset(email, code, p1);
+        show('status3', 'Password reset successfully!', false);
+        setTimeout(() => location.href = 'login.html', 1000);
+      } catch (e) {
+        show('status3', e.message || 'Reset failed', true);
+      }
+    };
+  </script>
+</body>
+</html>
